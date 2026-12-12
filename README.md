@@ -92,17 +92,3 @@ dotnet test
 ```
 
 The current test suite covers key business scenarios: resumes, vacancies, applications, matching, recommendations, analytics, export, notifications, and admin workflows.
-
-## Git Flow
-
-The repository is organized according to Git Flow:
-
-- `main` - stable state for demonstration.
-- `develop` - integration branch.
-- `feature/*` - separate feature branches.
-- `release/pre-defense` - preparation branch before pre-defense.
-- `v1.0.0-pre-defense` - release-state tag.
-
-## Author
-
-Mykhailo Yevchuk
