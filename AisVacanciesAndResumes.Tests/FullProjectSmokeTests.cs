@@ -116,6 +116,7 @@ public class FullProjectSmokeTests : IClassFixture<IntegrationTestWebApplication
         "/Applications/EmployerApplications",
         "/EmployerProfiles/Edit",
         "/CandidateProfiles/Edit",
+        "/EmployerCandidates/Details/1",
         "/Analytics",
         "/Messages/Inbox",
         "/Notifications"
@@ -123,7 +124,7 @@ public class FullProjectSmokeTests : IClassFixture<IntegrationTestWebApplication
 
     public static TheoryData<string, string[]> RoleDeniedPages => new()
     {
-        { "candidate.integration@example.com", ["/Admin/Dashboard", "/Vacancies/My", "/EmployerProfiles/Edit", "/Applications/EmployerApplications", "/EmployerCandidates/Search", "/Analytics"] },
+        { "candidate.integration@example.com", ["/Admin/Dashboard", "/Vacancies/My", "/EmployerProfiles/Edit", "/Applications/EmployerApplications", "/EmployerCandidates/Search", "/EmployerCandidates/Details/1", "/Analytics"] },
         { "employer.integration@example.com", ["/Admin/Dashboard", "/Resumes", "/CandidateProfiles/Edit", "/Applications/MyApplications", "/Portfolio", "/Recommendations"] },
         { "admin.integration@example.com", ["/Resumes", "/CandidateProfiles/Edit", "/Vacancies/My", "/EmployerProfiles/Edit", "/Applications/MyApplications", "/Applications/EmployerApplications"] }
     };
@@ -170,6 +171,23 @@ public class FullProjectSmokeTests : IClassFixture<IntegrationTestWebApplication
         var response = await client.GetAsync(path);
 
         AssertAllowed(path, response);
+    }
+
+    [Theory]
+    [InlineData("employer.integration@example.com", "Employer123")]
+    [InlineData("admin.integration@example.com", "Admin123")]
+    public async Task EmployerCandidateDetails_RendersPublishedResumeWithoutOwnerEditLink(string email, string password)
+    {
+        using var client = await CreateLoggedInClientAsync(email, password);
+
+        using var response = await client.GetAsync("/EmployerCandidates/Details/1");
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("QA Engineer", html);
+        Assert.Contains("Integration Candidate", html);
+        Assert.Contains("Covers integration scenarios.", html);
+        Assert.DoesNotContain("/Resumes/Edit/1", ExtractLocalLinks(html));
     }
 
     [Theory]
